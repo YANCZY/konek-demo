@@ -2,23 +2,12 @@ import { storeToRefs } from 'pinia'
 import { useTheme } from 'vuetify'
 import { cookieRef, useLayoutConfigStore } from '@layouts/stores/config'
 import { themeConfig } from '@themeConfig'
+import { ref } from 'vue'
 
 // SECTION Store
 export const useConfigStore = defineStore('config', () => {
-  // 👉 Theme
-  const userPreferredColorScheme = usePreferredColorScheme()
-  const cookieColorScheme = cookieRef<'light' | 'dark'>('color-scheme', 'light')
-
-  watch(
-    userPreferredColorScheme,
-    val => {
-      if (val !== 'no-preference')
-        cookieColorScheme.value = val
-    },
-    { immediate: true },
-  )
-
-  const theme = cookieRef('theme', themeConfig.app.theme)
+  // 👉 Theme (locked to light mode)
+  const theme = ref<'light'>('light')
 
   // 👉 isVerticalNavSemiDark
   const isVerticalNavSemiDark = cookieRef('isVerticalNavSemiDark', themeConfig.verticalNav.isVerticalNavSemiDark)
@@ -58,25 +47,8 @@ export const useConfigStore = defineStore('config', () => {
 
 // SECTION Init
 export const initConfigStore = () => {
-  const userPreferredColorScheme = usePreferredColorScheme()
   const vuetifyTheme = useTheme()
-  const configStore = useConfigStore()
-
-  watch(
-    [() => configStore.theme, userPreferredColorScheme],
-    () => {
-      const themetoUpdate = configStore.theme === 'system'
-        ? userPreferredColorScheme.value === 'dark'
-          ? 'dark'
-          : 'light'
-        : configStore.theme
-
-      vuetifyTheme.change(themetoUpdate)
-    })
-
-  onMounted(() => {
-    if (configStore.theme === 'system')
-      vuetifyTheme.change(userPreferredColorScheme.value)
-  })
+  // Always set theme to light
+  vuetifyTheme.change('light')
 }
 // !SECTION
